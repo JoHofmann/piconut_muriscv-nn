@@ -98,6 +98,19 @@ muriscv_nn_status muriscv_nn_convolve_wrapper_s8(const muriscv_nn_context *ctx,
                                       bias_data,
                                       output_dims,
                                       output_data);
+
+        // TBD: Make SWB convolution more efficient.
+        //return muriscv_nn_convolve_swb_s8(ctx,
+        //                              conv_params,
+        //                              quant_params,
+        //                              input_dims,
+        //                              input_data,
+        //                              filter_dims,
+        //                              filter_data,
+        //                              bias_dims,
+        //                              bias_data,
+        //                              output_dims,
+        //                              output_data);
     }
 }
 
@@ -118,7 +131,10 @@ int32_t muriscv_nn_convolve_wrapper_s8_get_buffer_size(const muriscv_nn_conv_par
     }
     else
     {
-        return muriscv_nn_convolve_s8_get_buffer_size(input_dims, filter_dims);
+        return muriscv_nn_convolve_s8_get_buffer_size(conv_params, input_dims, filter_dims, output_dims);
+        
+        // TBD: Make SWB convolution more efficient.
+        //return muriscv_nn_convolve_swb_s8_get_buffer_size(conv_params, input_dims, filter_dims, output_dims);
     }
 }
 

@@ -447,6 +447,35 @@ muriscv_nn_status muriscv_nn_convolve_s8(const muriscv_nn_context *ctx,
                                          int8_t *output_data);
 
 /**
+ * @brief s8 convolution with an RVV sliding window.
+ * @details Arguments, NHWC/OHWI tensor layouts and quantization are identical to
+ * muriscv_nn_convolve_s8. The caller must set filter_dims->c to input_dims->c.
+ * Unit stride and dilation support VALID and SAME windows that fit in the RVV
+ * sliding buffer. Unsupported geometry or offsets use standard convolution.
+ * Grouped filters return MURISCV_NN_ARG_ERROR. Allocate int32-aligned scratch
+ * using muriscv_nn_convolve_swb_s8_get_buffer_size on the executing target.
+ * A zero ctx->size assumes the caller allocated the queried size.
+ */
+muriscv_nn_status muriscv_nn_convolve_swb_s8(const muriscv_nn_context *ctx,
+                                         const muriscv_nn_conv_params *conv_params,
+                                         const muriscv_nn_per_channel_quant_params *quant_params,
+                                         const muriscv_nn_dims *input_dims,
+                                         const int8_t *input_data,
+                                         const muriscv_nn_dims *filter_dims,
+                                         const int8_t *filter_data,
+                                         const muriscv_nn_dims *bias_dims,
+                                         const int32_t *bias_data,
+                                         const muriscv_nn_dims *output_dims,
+                                         int8_t *output_data);
+
+/** Return scratch bytes for one SWB output channel and any standard-convolution fallback,
+ * or -1 if the partial-sum size cannot be represented. */
+int32_t muriscv_nn_convolve_swb_s8_get_buffer_size(const muriscv_nn_conv_params *params,
+                                                  const muriscv_nn_dims *input_dims,
+                                                  const muriscv_nn_dims *filter_dims,
+                                                  const muriscv_nn_dims *output_dims);
+
+/**
  * @brief Get the required buffer size for s4 convolution function
  *
  * @param[in]       input_dims            Input (activation) tensor dimensions. Format: [N, H, W, C_IN]

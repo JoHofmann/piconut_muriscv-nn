@@ -22,6 +22,7 @@ target_sources(${MURISCVNN_LIB} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_1x1_s8_fast.c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_fast_s16.c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_s8.c
+                                        ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_swb_s8.c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_s16.c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_wrapper_s8.c
                                         ${CMAKE_CURRENT_SOURCE_DIR}/muriscv_nn_convolve_wrapper_s16.c

@@ -29,6 +29,10 @@
  *
  * -------------------------------------------------------------------- */
 
+#if defined(USE_VEXT)
+#include "muriscv_nn_swb_geometry.h"
+#endif
+
 #include "Internal/muriscv_nn_compiler.h"
 #include "muriscv_nn_functions.h"
 
@@ -69,6 +73,44 @@ int32_t muriscv_nn_convolve_s8_get_buffer_size(const muriscv_nn_dims *input_dims
     const int32_t remainder = rhs_cols % 4;
     const int32_t aligned_rhs_cols = remainder != 0 ? rhs_cols + 4 - remainder : rhs_cols;
     return (2 * aligned_rhs_cols) * (int32_t)sizeof(int16_t);
+#endif
+}
+
+int32_t muriscv_nn_convolve_swb_s8_get_buffer_size(const muriscv_nn_conv_params *params,
+                                                  const muriscv_nn_dims *input_dims,
+                                                  const muriscv_nn_dims *filter_dims,
+                                                  const muriscv_nn_dims *output_dims)
+{
+#if defined(USE_VEXT)
+    if (input_dims->c <= 0 || filter_dims->h <= 0 || filter_dims->w <= 0 ||
+        output_dims->h <= 0 || output_dims->w <= 0 || output_dims->c <= 0)
+    {
+        return -1;
+    }
+
+    if (!swb_get_geometry(params, input_dims, filter_dims, output_dims).span)
+        return muriscv_nn_convolve_s8_get_buffer_size(input_dims, filter_dims);
+
+    // A nonzero offset can select im2col at runtime. The two paths share ctx->buf.
+    const int32_t fallback = params->input_offset == 0 ? 0 :
+        muriscv_nn_convolve_s8_get_buffer_size(input_dims, filter_dims);
+    if (input_dims->c == 1)
+    {
+        return fallback;
+    }
+
+    // Reuse one partial sum per spatial position for each batch and output channel.
+    const uint64_t pixels = (uint64_t)output_dims->h * output_dims->w;
+    if (pixels > INT32_MAX / sizeof(int32_t))
+    {
+        return -1;
+    }
+    const int32_t partial = (int32_t)(pixels * sizeof(int32_t));
+    return partial > fallback ? partial : fallback;
+#else
+    (void)params;
+    (void)output_dims;
+    return muriscv_nn_convolve_s8_get_buffer_size(input_dims, filter_dims);
 #endif
 }
 
